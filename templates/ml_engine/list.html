@@ -1,0 +1,145 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-5">
+        <div class="glass-card mb-4 p-4">
+            <div class="mb-4">
+                <h5 class="mb-0 text-white fw-bold"><i class="bi bi-cpu text-primary"></i> Machine Learning Task</h5>
+            </div>
+            <form method="POST">
+                {% csrf_token %}
+                <div class="mb-3">
+                    <label for="dataset_id" class="form-label">Dataset</label>
+                    <select class="form-select" name="dataset_id" id="dataset_id" required>
+                        <option value="">-- Select Dataset --</option>
+                        {% for ds in datasets %}
+                            <option value="{{ ds.id }}" {% if selected_dataset_id == ds.id %}selected{% endif %}>
+                                {{ ds.name }}
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
+                
+                <div class="mb-3">
+                    <label for="task_type" class="form-label">Task Type</label>
+                    <select class="form-select" name="task_type" id="task_type" required>
+                        <option value="regression">Regression (Sales Forecasting)</option>
+                        <option value="classification">Classification (Churn Prediction)</option>
+                        <option value="clustering">Clustering (Customer Segmentation)</option>
+                        <option value="anomaly">Anomaly Detection</option>
+                    </select>
+                </div>
+                
+                <div class="mb-4">
+                    <label for="target_col" class="form-label">Target Column (For Regression/Classification)</label>
+                    <select class="form-select" name="target_col" id="target_col">
+                        <option value="">-- Select Target --</option>
+                        <!-- Populated via JS -->
+                    </select>
+                    <div class="form-text text-muted">Select the column you want to predict.</div>
+                </div>
+                
+                <button type="submit" class="btn btn-success w-100 py-2 fw-bold">
+                    <i class="bi bi-play-circle"></i> Run Model Pipeline
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <div class="col-md-7">
+        {% if results %}
+        <div class="glass-card p-4">
+            <div class="mb-4">
+                <h5 class="mb-0 text-success fw-bold"><i class="bi bi-check-circle"></i> Results: {{ results.task }}</h5>
+            </div>
+            
+            <h6 class="text-white mb-3">Evaluation Metrics</h6>
+            <div class="row mb-5">
+                {% for key, val in results.metrics.items %}
+                <div class="col-md-6 mb-3">
+                    <div class="p-4 glass-panel rounded text-center">
+                        <span class="d-block text-muted small text-uppercase mb-2">{{ key }}</span>
+                        <span class="fs-3 fw-bold text-white">{{ val }}</span>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+            
+            <h6 class="text-white mb-3">Feature Importance / Distribution</h6>
+            <div class="chart-container" style="position: relative; height:300px; width:100%">
+                <canvas id="resultsChart"></canvas>
+            </div>
+        </div>
+        
+        <script>
+            document.addEventListener("DOMContentLoaded", function() {
+                var chartData = {{ results.feature_importance_json|safe }};
+                var ctx = document.getElementById('resultsChart').getContext('2d');
+                new Chart(ctx, {
+                    type: 'bar',
+                    data: {
+                        labels: chartData.labels,
+                        datasets: [{
+                            label: 'Value',
+                            data: chartData.data,
+                            backgroundColor: 'rgba(99, 102, 241, 0.5)',
+                            borderColor: 'rgba(99, 102, 241, 1)',
+                            borderWidth: 1
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        indexAxis: 'y',
+                        plugins: {
+                            legend: { labels: { color: 'white' } }
+                        },
+                        scales: { 
+                            x: { beginAtZero: true, ticks: { color: '#94a3b8' }, grid: { color: 'rgba(255,255,255,0.1)' } },
+                            y: { ticks: { color: '#94a3b8' }, grid: { color: 'rgba(255,255,255,0.1)' } }
+                        }
+                    }
+                });
+            });
+        </script>
+        {% else %}
+        <div class="glass-card h-100 p-5 d-flex align-items-center justify-content-center text-muted flex-column">
+            <i class="bi bi-cpu display-1 mb-3"></i>
+            <p class="fs-5">Configure and run a model to see results here.</p>
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+<script>
+    document.addEventListener("DOMContentLoaded", function() {
+        const datasetSelect = document.getElementById('dataset_id');
+        const targetColSelect = document.getElementById('target_col');
+        
+        function fetchColumns(datasetId) {
+            if (!datasetId) {
+                targetColSelect.innerHTML = '<option value="">-- Select Target --</option>';
+                return;
+            }
+            fetch(`/ml_engine/get_columns/${datasetId}/`)
+                .then(response => response.json())
+                .then(data => {
+                    targetColSelect.innerHTML = '<option value="">-- Select Target --</option>';
+                    data.columns.forEach(col => {
+                        const option = document.createElement('option');
+                        option.value = col;
+                        option.textContent = col;
+                        targetColSelect.appendChild(option);
+                    });
+                });
+        }
+        
+        datasetSelect.addEventListener('change', (e) => fetchColumns(e.target.value));
+        
+        if(datasetSelect.value) {
+            fetchColumns(datasetSelect.value);
+        }
+    });
+</script>
+{% endblock %}

@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block content %}
+<div class="row justify-content-center align-items-center" style="min-height: 80vh;">
+    <div class="col-md-6 col-lg-4">
+        <div class="glass-card p-5">
+            <div class="text-center mb-5">
+                <i class="bi bi-hexagon-fill text-primary display-4 mb-3 d-block"></i>
+                <h3 class="fw-bold tracking-tight">Welcome Back</h3>
+                <p class="text-muted">Sign in to continue to BDIP</p>
+            </div>
+            
+            {% if form.non_field_errors %}
+                <div class="alert alert-danger glass-card border-danger text-white mb-4">
+                    {% for error in form.non_field_errors %}
+                        {{ error }}
+                    {% endfor %}
+                </div>
+            {% endif %}
+
+            <form method="POST">
+                {% csrf_token %}
+                <div class="mb-4">
+                    <label for="{{ form.username.id_for_label }}" class="form-label">Username</label>
+                    {{ form.username }}
+                    {% if form.username.errors %}
+                        <div class="text-danger small mt-1">{{ form.username.errors.0 }}</div>
+                    {% endif %}
+                </div>
+                <div class="mb-5">
+                    <label for="{{ form.password.id_for_label }}" class="form-label">Password</label>
+                    {{ form.password }}
+                    {% if form.password.errors %}
+                        <div class="text-danger small mt-1">{{ form.password.errors.0 }}</div>
+                    {% endif %}
+                </div>
+                
+                <input type="hidden" name="next" value="{{ next|default:'/' }}" />
+                
+                <div class="d-grid gap-2">
+                    <button type="submit" class="btn btn-primary py-2 rounded-pill">Sign In</button>
+                </div>
+            </form>
+            
+            <div class="mt-4 text-center">
+                <p class="text-muted">Don't have an account? <a href="{% url 'users:register' %}" class="fw-bold">Register here</a></p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Add bootstrap form-control classes to Django auto-generated inputs
+    document.addEventListener("DOMContentLoaded", function() {
+        document.querySelectorAll('input').forEach(input => {
+            if(input.type !== 'hidden') {
+                input.classList.add('form-control');
+            }
+        });
+    });
+</script>
+{% endblock %}

@@ -1,0 +1,14 @@
+Django>=5.0.3
+djangorestframework>=3.15.1
+pandas
+numpy
+scikit-learn
+xgboost
+celery
+redis
+python-dotenv
+psycopg2-binary
+django-cors-headers
+gunicorn
+openpyxl
+reportlab

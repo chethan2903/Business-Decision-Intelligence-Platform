@@ -1,0 +1,83 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-4">
+        <div class="glass-card mb-4 p-4">
+            <h5 class="mb-4 text-white fw-bold"><i class="bi bi-tools text-primary"></i> Data Processing</h5>
+            <form method="POST" action="{% url 'processing:auto_clean' %}">
+                {% csrf_token %}
+                <div class="mb-4">
+                    <label for="dataset_id" class="form-label">Select Dataset to Clean</label>
+                    <select class="form-select" name="dataset_id" id="dataset_id" required>
+                        <option value="">-- Select Dataset --</option>
+                        {% for ds in datasets %}
+                            <option value="{{ ds.id }}" {% if selected_dataset_id == ds.id %}selected{% endif %}>
+                                {{ ds.name }}
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <button type="submit" class="btn btn-warning w-100 fw-bold">
+                    <i class="bi bi-magic"></i> Run Auto-Clean Pipeline
+                </button>
+            </form>
+            <div class="mt-4 text-muted small">
+                <p class="mb-1"><i class="bi bi-check-circle text-success"></i> Handles Missing Values</p>
+                <p class="mb-1"><i class="bi bi-check-circle text-success"></i> Removes Duplicates</p>
+                <p class="mb-1"><i class="bi bi-check-circle text-success"></i> Clips Outliers (IQR)</p>
+                <p class="mb-0"><i class="bi bi-check-circle text-success"></i> Standardizes Numeric Data</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-8">
+        {% if results %}
+        <div class="glass-card border-success p-4">
+            <h5 class="mb-4 text-success fw-bold"><i class="bi bi-check2-all"></i> Cleaning Complete</h5>
+            
+            <div class="row mb-4">
+                <div class="col-6">
+                    <h6 class="text-white">Before</h6>
+                    <ul class="list-group list-group-flush glass-panel rounded">
+                        <li class="list-group-item bg-transparent text-white border-secondary d-flex justify-content-between align-items-center">
+                            Rows <span class="badge bg-secondary rounded-pill">{{ results.before.rows }}</span>
+                        </li>
+                        <li class="list-group-item bg-transparent text-white border-secondary d-flex justify-content-between align-items-center">
+                            Missing Values <span class="badge bg-danger rounded-pill">{{ results.before.missing_values }}</span>
+                        </li>
+                        <li class="list-group-item bg-transparent text-white border-0 d-flex justify-content-between align-items-center">
+                            Duplicates <span class="badge bg-warning rounded-pill">{{ results.before.duplicates }}</span>
+                        </li>
+                    </ul>
+                </div>
+                <div class="col-6">
+                    <h6 class="text-white">After</h6>
+                    <ul class="list-group list-group-flush glass-panel rounded">
+                        <li class="list-group-item bg-transparent text-white border-secondary d-flex justify-content-between align-items-center">
+                            Rows <span class="badge bg-primary rounded-pill">{{ results.after.rows }}</span>
+                        </li>
+                        <li class="list-group-item bg-transparent text-white border-secondary d-flex justify-content-between align-items-center">
+                            Missing Values <span class="badge bg-success rounded-pill">{{ results.after.missing_values }}</span>
+                        </li>
+                        <li class="list-group-item bg-transparent text-white border-0 d-flex justify-content-between align-items-center">
+                            Duplicates <span class="badge bg-success rounded-pill">{{ results.after.duplicates }}</span>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+            
+            <div class="alert alert-info glass-panel border-info text-white">
+                <i class="bi bi-info-circle"></i> A new cleaned dataset has been saved to your account! 
+                <a href="{% url 'datasets:list' %}" class="alert-link text-info text-decoration-underline">View Datasets</a>
+            </div>
+        </div>
+        {% else %}
+        <div class="glass-card h-100 p-5 d-flex align-items-center justify-content-center text-muted flex-column">
+            <i class="bi bi-arrow-left-circle display-1 mb-3"></i>
+            <p class="fs-5">Select a dataset to view cleaning results.</p>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

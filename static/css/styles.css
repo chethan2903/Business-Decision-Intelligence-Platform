@@ -1,0 +1,303 @@
+@import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap');
+
+:root {
+    --bg-primary: #040814;
+    --bg-secondary: #091026;
+    --glass-bg: rgba(13, 27, 42, 0.4);
+    --glass-bg-hover: rgba(21, 45, 71, 0.5);
+    --glass-border: rgba(255, 255, 255, 0.05);
+    --glass-border-focus: rgba(16, 185, 129, 0.4);
+    --glass-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.4);
+    
+    --text-primary: #f8fafc;
+    --text-secondary: #cbd5e1;
+    
+    --accent-primary: #0ea5e9; /* Cyan / Blue */
+    --accent-secondary: #10b981; /* Emerald Green */
+    --accent-success: #10b981;
+    --accent-warning: #f59e0b;
+    --accent-danger: #ef4444;
+    
+    --glow-primary: rgba(14, 165, 233, 0.15);
+    --glow-secondary: rgba(16, 185, 129, 0.15);
+}
+
+body {
+    font-family: 'Outfit', sans-serif;
+    background-color: var(--bg-primary);
+    color: var(--text-primary);
+    min-height: 100vh;
+    margin: 0;
+    overflow-x: hidden;
+    position: relative;
+}
+
+/* Glowing Background Blobs */
+body::before, body::after {
+    content: '';
+    position: absolute;
+    width: 600px;
+    height: 600px;
+    border-radius: 50%;
+    z-index: -2;
+    filter: blur(120px);
+    opacity: 0.18;
+    pointer-events: none;
+}
+body::before {
+    background: radial-gradient(circle, var(--accent-primary) 0%, transparent 70%);
+    top: -100px;
+    left: -100px;
+}
+body::after {
+    background: radial-gradient(circle, var(--accent-secondary) 0%, transparent 70%);
+    bottom: -100px;
+    right: -100px;
+}
+
+/* Base Fade-in animation for content load */
+@keyframes fadeInUp {
+    from {
+        opacity: 0;
+        transform: translateY(15px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* Glassmorphism Cards */
+.glass-card {
+    background: var(--glass-bg);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border: 1px solid var(--glass-border);
+    border-radius: 20px;
+    box-shadow: var(--glass-shadow);
+    color: var(--text-primary);
+    transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+    animation: fadeInUp 0.5s ease-out;
+}
+
+.glass-card:hover {
+    transform: translateY(-4px);
+    border-color: rgba(255, 255, 255, 0.12);
+    box-shadow: 0 16px 40px 0 rgba(0, 0, 0, 0.45), 
+                0 0 25px 0 var(--glow-primary);
+}
+
+/* Glass Panels (Sidebar) */
+.glass-panel {
+    background: rgba(10, 11, 16, 0.6);
+    backdrop-filter: blur(30px);
+    -webkit-backdrop-filter: blur(30px);
+    border-right: 1px solid var(--glass-border);
+    box-shadow: 4px 0 32px 0 rgba(0, 0, 0, 0.15);
+}
+
+/* Glass Navbar */
+.navbar.glass-nav {
+    background: rgba(10, 11, 16, 0.4) !important;
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border-bottom: 1px solid var(--glass-border);
+}
+
+/* Form Controls */
+.form-control, .form-select {
+    background-color: rgba(10, 11, 16, 0.5);
+    border: 1px solid var(--glass-border);
+    color: var(--text-primary);
+    border-radius: 12px;
+    padding: 12px 18px;
+    font-weight: 400;
+    transition: all 0.3s ease;
+}
+
+.form-control:focus, .form-select:focus {
+    background-color: rgba(10, 11, 16, 0.8);
+    border-color: var(--accent-primary);
+    box-shadow: 0 0 0 4px rgba(99, 102, 241, 0.15);
+    color: white;
+}
+
+.form-label {
+    color: var(--text-secondary);
+    font-weight: 500;
+    font-size: 0.9rem;
+    margin-bottom: 8px;
+    letter-spacing: 0.02em;
+}
+
+/* Sidebar Styling */
+.sidebar .nav-link {
+    color: var(--text-secondary);
+    font-weight: 500;
+    border-radius: 12px;
+    margin-bottom: 8px;
+    transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+    padding: 12px 16px;
+    display: flex;
+    align-items: center;
+    border: 1px solid transparent;
+}
+
+.sidebar .nav-link i {
+    font-size: 1.1rem;
+    transition: transform 0.3s ease;
+}
+
+.sidebar .nav-link:hover {
+    background-color: var(--glass-bg-hover);
+    color: white;
+    transform: translateX(4px);
+    border-color: rgba(255, 255, 255, 0.04);
+}
+
+.sidebar .nav-link.active {
+    background: linear-gradient(135deg, rgba(14, 165, 233, 0.15) 0%, rgba(16, 185, 129, 0.15) 100%);
+    border: 1px solid var(--glass-border-focus);
+    color: white;
+    box-shadow: 0 4px 15px rgba(14, 165, 233, 0.1);
+}
+
+.sidebar .nav-link.active i {
+    color: var(--accent-primary);
+    transform: scale(1.1);
+}
+
+/* Modern Gradient Buttons */
+.btn-primary {
+    background: linear-gradient(135deg, var(--accent-primary) 0%, var(--accent-secondary) 100%);
+    border: none;
+    border-radius: 12px;
+    padding: 12px 24px;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    color: white;
+    box-shadow: 0 4px 15px rgba(14, 165, 233, 0.2);
+    transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.btn-primary:hover {
+    background: linear-gradient(135deg, #0284c7 0%, #059669 100%);
+    box-shadow: 0 8px 25px rgba(14, 165, 233, 0.35);
+    transform: translateY(-2px);
+}
+
+.btn-outline-primary {
+    border: 1.5px solid var(--accent-primary);
+    color: var(--text-primary);
+    background-color: transparent;
+    border-radius: 12px;
+    padding: 11px 23px;
+    font-weight: 600;
+    transition: all 0.3s;
+}
+
+.btn-outline-primary:hover {
+    background: linear-gradient(135deg, var(--accent-primary) 0%, var(--accent-secondary) 100%);
+    border-color: transparent;
+    box-shadow: 0 8px 20px rgba(99, 102, 241, 0.2);
+    transform: translateY(-2px);
+}
+
+/* Custom Table Design */
+.table-responsive {
+    border-radius: 16px;
+    overflow: hidden;
+}
+
+.table {
+    margin-bottom: 0;
+    --bs-table-bg: transparent;
+    --bs-table-color: var(--text-primary);
+    --bs-table-border-color: var(--glass-border);
+}
+
+.table th {
+    background: rgba(255, 255, 255, 0.02);
+    font-weight: 600;
+    text-transform: uppercase;
+    font-size: 0.8rem;
+    letter-spacing: 0.08em;
+    color: var(--text-secondary);
+    padding: 18px 20px;
+    border-bottom: 2px solid var(--glass-border);
+}
+
+.table td {
+    padding: 18px 20px;
+    font-size: 0.95rem;
+    border-bottom: 1px solid var(--glass-border);
+}
+
+.table-hover tbody tr {
+    transition: background-color 0.2s ease;
+}
+
+.table-hover tbody tr:hover {
+    background-color: rgba(255, 255, 255, 0.03);
+}
+
+/* Custom badges */
+.badge {
+    padding: 6px 12px;
+    border-radius: 30px;
+    font-weight: 600;
+    font-size: 0.75rem;
+    letter-spacing: 0.02em;
+}
+
+.bg-primary {
+    background: linear-gradient(135deg, var(--accent-primary) 0%, var(--accent-secondary) 100%) !important;
+}
+
+/* Typography Enhancements */
+h1, h2, h3, h4, h5, h6 {
+    letter-spacing: -0.03em;
+    font-weight: 700;
+}
+
+/* KPI Custom Cards */
+.border-left-primary { border-left: 4px solid var(--accent-primary) !important; }
+.border-left-success { border-left: 4px solid var(--accent-success) !important; }
+.border-left-info { border-left: 4px solid #06b6d4 !important; }
+
+/* Custom alerts */
+.alert.glass-card {
+    border-left: 4px solid var(--accent-primary) !important;
+    background: rgba(15, 18, 36, 0.7);
+}
+.alert-danger.glass-card {
+    border-left: 4px solid var(--accent-danger) !important;
+}
+
+/* Scrollbar customization */
+::-webkit-scrollbar {
+    width: 10px;
+}
+::-webkit-scrollbar-track {
+    background: var(--bg-primary);
+}
+::-webkit-scrollbar-thumb {
+    background: var(--glass-border);
+    border-radius: 5px;
+    border: 2px solid var(--bg-primary);
+}
+::-webkit-scrollbar-thumb:hover {
+    background: rgba(255, 255, 255, 0.15);
+}
+
+/* Ensure select dropdown options have visible text colors in all browsers */
+select option {
+    background-color: #ffffff !important;
+    color: #000000 !important;
+}
+
+/* Force light colors on Bootstrap's muted and secondary text classes for dark mode visibility */
+body .text-muted, body .text-secondary, .text-muted, .text-secondary {
+    color: #e2e8f0 !important;
+}
+
